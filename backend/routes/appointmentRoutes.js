@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const User = require('../models/User');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
@@ -14,6 +15,16 @@ const generateAppointmentNo = () => {
   const randomDigits = Math.floor(100 + Math.random() * 900);
   return `MS${Date.now()}${randomDigits}`;
 };
+
+const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+async function findDoctorProfileForUser(userId) {
+  const doctorUser = await User.findById(userId).select('name role');
+  if (!doctorUser) return null;
+  return Doctor.findOne({
+    name: new RegExp(`^${escapeRegex(doctorUser.name.trim())}$`, 'i'),
+  });
+}
 
 // POST /api/v1/appointments (Patient only)
 router.post(
@@ -109,10 +120,18 @@ router.get('/my', authGuard, authorize('patient'), async (req, res, next) => {
   }
 });
 
-// GET /api/v1/appointments (Doctor only - list appointments for status updates)
+// GET /api/v1/appointments (Doctor only - list only the logged-in doctor's appointments)
 router.get('/', authGuard, authorize('doctor'), async (req, res, next) => {
   try {
-    const appointments = await Appointment.find()
+    const doctorProfile = await findDoctorProfileForUser(req.user.id);
+    if (!doctorProfile) {
+      return res.status(200).json({
+        success: true,
+        data: [],
+      });
+    }
+
+    const appointments = await Appointment.find({ doctorId: doctorProfile._id })
       .sort({ date: -1, timeSlot: 1 })
       .populate('doctorId', 'name specialization')
       .populate('patientId', 'name email phone');
@@ -193,6 +212,17 @@ router.patch(
         return res.status(404).json({
           success: false,
           message: 'Appointment not found.',
+        });
+      }
+
+      const doctorProfile = await findDoctorProfileForUser(req.user.id);
+      if (
+        !doctorProfile ||
+        appointment.doctorId.toString() !== doctorProfile._id.toString()
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: 'Forbidden: you can only update appointments assigned to you.',
         });
       }
 

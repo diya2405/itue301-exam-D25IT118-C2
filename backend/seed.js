@@ -46,21 +46,35 @@ async function seedDatabase() {
     }
     console.log(`Seeded ${doctorsSeed.length} doctors (including 1 unavailable).`);
 
-    // Create a doctor account directly in MongoDB (register endpoint always forces patient)
-    const doctorEmail = 'doctor@medislot.com';
-    const existingDoctorUser = await User.findOne({ email: doctorEmail });
-    if (!existingDoctorUser) {
-      const hashedPassword = await bcrypt.hash('Doctor@123', 10);
-      await User.create({
+    // Create doctor accounts directly in MongoDB (register endpoint always forces patient)
+    const doctorAccounts = [
+      {
         name: 'Dr. Aarav Mehta',
-        email: doctorEmail,
-        password: hashedPassword,
+        email: 'doctor@medislot.com',
         phone: '9876543210',
-        role: 'doctor',
-      });
-      console.log('Seeded doctor user account: doctor@medislot.com / Doctor@123');
-    } else {
-      console.log('Doctor user account already exists.');
+      },
+      {
+        name: 'Dr. Priya Patel',
+        email: 'priya@medislot.com',
+        phone: '9876543211',
+      },
+    ];
+
+    for (const acc of doctorAccounts) {
+      const existingDoctorUser = await User.findOne({ email: acc.email });
+      if (!existingDoctorUser) {
+        const hashedPassword = await bcrypt.hash('Doctor@123', 10);
+        await User.create({
+          name: acc.name,
+          email: acc.email,
+          password: hashedPassword,
+          phone: acc.phone,
+          role: 'doctor',
+        });
+        console.log(`Seeded doctor user account: ${acc.email} / Doctor@123`);
+      } else {
+        console.log(`Doctor user account already exists: ${acc.email}`);
+      }
     }
 
     await mongoose.disconnect();

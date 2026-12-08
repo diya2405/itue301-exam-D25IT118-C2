@@ -28,7 +28,7 @@ function formatDateDDMMYYYY(dateInput) {
 }
 
 export default function DoctorPanel() {
-  const { token, role, logout } = useAuth();
+  const { user, token, role, logout } = useAuth();
   const navigate = useNavigate();
 
   const [appointments, setAppointments] = useState([]);
@@ -112,7 +112,7 @@ export default function DoctorPanel() {
       <div className="card">
         <h1>Doctor Consultation Panel</h1>
         <p className="subtitle">
-          Manage patient visit progression (booked → checked-in → in-consultation → completed).
+          {user?.name ? `${user.name} — ` : ''}Manage your patients&apos; visit progression (booked → checked-in → in-consultation → completed).
         </p>
 
         {error && <div className="alert alert-error">{error}</div>}
