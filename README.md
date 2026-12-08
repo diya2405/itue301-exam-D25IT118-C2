@@ -129,6 +129,16 @@ It exposes distinct resource-oriented URIs (`/api/v1/doctors`, `/api/v1/appointm
 
 ---
 
+## Task 5(c): Event-Driven Asynchronous Reminder Console Evidence
+
+```text
+[REMINDER] start | 2026-12-08T09:17:11.880Z | Appointment MS1796721431536923 with Dr. Aarav Mehta on 2026-12-17 at 09:00
+[POST] [/api/v1/appointments] [201] [506.92 ms]
+[REMINDER] done  | 2026-12-08T09:17:13.894Z | SMS reminder sent for MS1796721431536923
+```
+
+---
+
 ## Task 5(d): Horizontal Scaling Analysis (3 Instances Behind Load Balancer)
 
 Running 3 instances behind a load balancer breaks `node-cache`, in-process `EventEmitter`, and application-level slot checks because each instance maintains isolated process memory. Cache invalidation (`PATCH /doctors/:id`) on one instance leaves stale data in the other two instances' `node-cache`, requiring a shared external **Redis** cache; similarly, in-process `EventEmitter` reminders cannot survive process restarts or distribute load, so they should be replaced with a persistent external **message queue** (e.g., RabbitMQ or BullMQ/Redis). For slot clashes, concurrent requests hitting different instances can both pass `findOne()` before either writes, so the database must enforce atomicity via a **MongoDB partial unique compound index** on `{ doctorId: 1, date: 1, timeSlot: 1 }` where `status != 'cancelled'`. Externalizing state, events, and uniqueness locks adheres to **stateless service design**, allowing any load-balanced instance to serve any request safely.
