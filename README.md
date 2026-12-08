@@ -90,7 +90,7 @@ The API server starts on `http://localhost:5000` (base path `/api/v1`).
 | Build Configuration | Main JS Bundle (`index-*.js`) | Gzipped Size | Separate `DoctorPanel` Chunk |
 | :--- | :--- | :--- | :--- |
 | Before Lazy Loading (static import) | `178.85 kB` | `57.56 kB` | None (bundled in main chunk) |
-| After Lazy Loading (`React.lazy` + `Suspense`) | `177.98 kB` | `57.65 kB` | `DoctorPanel-cbdfnijj.js` (`2.18 kB`, gzip `1.02 kB`) |
+| After Lazy Loading (`React.lazy` + `Suspense`) | `177.97 kB` | `57.64 kB` | `DoctorPanel-B4AXbEn0.js` (`0.55 kB`, gzip `0.36 kB`) |
 
 ---
 
