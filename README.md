@@ -101,6 +101,17 @@ It exposes distinct resource-oriented URIs (`/api/v1/doctors`, `/api/v1/appointm
 
 ---
 
+## Task 4: Mongoose Schemas, Compound Indexes & Error Mapping
+
+- **Schemas (`{ timestamps: true }`):** `User`, `Doctor`, and `Appointment` with schema-level `required`, `unique`, `enum`, `min`/`max`, and `match` validation.
+- **Compound Indexes on `Appointment`:** `{ doctorId: 1, date: 1, timeSlot: 1 }` and `{ patientId: 1, date: -1 }`.
+- **Mapped Error Examples:**
+  - `ValidationError` (`400`): `{ "success": false, "message": "Name is required; Phone must be a 10-digit number", "errors": ["Name is required", "Phone must be a 10-digit number"] }`
+  - Duplicate Key `11000` (`409`): `{ "success": false, "message": "email already exists" }`
+  - `CastError` (`400`): `{ "success": false, "message": "Invalid <field> format" }`
+
+---
+
 ## Task 5(b): `GET /api/v1/doctors` Cache Timing Evidence
 
 | Request # | `X-Cache` Header | Response Time (ms) |
