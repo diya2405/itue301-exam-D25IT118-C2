@@ -109,23 +109,6 @@ router.get('/my', authGuard, authorize('patient'), async (req, res, next) => {
   }
 });
 
-// GET /api/v1/appointments (Doctor only - view clinic queue)
-router.get('/', authGuard, authorize('doctor'), async (req, res, next) => {
-  try {
-    const appointments = await Appointment.find()
-      .sort({ date: -1, timeSlot: 1 })
-      .populate('doctorId', 'name specialization')
-      .populate('patientId', 'name email phone');
-
-    return res.status(200).json({
-      success: true,
-      data: appointments,
-    });
-  } catch (err) {
-    return next(err);
-  }
-});
-
 // PATCH /api/v1/appointments/:id/cancel (Owner only)
 router.patch('/:id/cancel', authGuard, async (req, res, next) => {
   try {
@@ -204,7 +187,7 @@ router.patch(
         });
       }
 
-      if (req.body?.status && req.body.status !== expectedNextStatus) {
+      if (req.body?.status !== undefined && req.body.status !== expectedNextStatus) {
         return res.status(400).json({
           success: false,
           message: `Invalid status transition from "${appointment.status}" to "${req.body.status}". Expected "${expectedNextStatus}".`,
